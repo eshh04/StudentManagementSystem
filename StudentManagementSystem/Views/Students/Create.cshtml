@@ -1,0 +1,65 @@
+﻿@model StudentManagementSystem.Models.Student
+
+@{
+    ViewData["Title"] = "Add Student";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="d-flex align-items-center mb-3">
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm me-3 rounded-circle" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <h3 class="fw-bold text-dark mb-0">Register New Student</h3>
+        </div>
+
+        <div class="card card-custom p-4">
+            <form asp-action="Create">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="FirstName" class="form-label fw-medium text-secondary"></label>
+                        <input asp-for="FirstName" class="form-control form-control-lg fs-6" placeholder="e.g. John" />
+                        <span asp-validation-for="FirstName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="LastName" class="form-label fw-medium text-secondary"></label>
+                        <input asp-for="LastName" class="form-control form-control-lg fs-6" placeholder="e.g. Doe" />
+                        <span asp-validation-for="LastName" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label fw-medium text-secondary"></label>
+                    <input asp-for="Email" class="form-control form-control-lg fs-6" placeholder="john.doe@example.com" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Course" class="form-label fw-medium text-secondary"></label>
+                        <input asp-for="Course" class="form-control form-control-lg fs-6" placeholder="e.g. Software Engineering" />
+                        <span asp-validation-for="Course" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <label asp-for="EnrollmentDate" class="form-label fw-medium text-secondary"></label>
+                        <input asp-for="EnrollmentDate" class="form-control form-control-lg fs-6" type="date" />
+                        <span asp-validation-for="EnrollmentDate" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-light px-4">Cancel</a>
+                    <button type="submit" class="btn btn-primary btn-primary-custom text-white px-4">Save Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
