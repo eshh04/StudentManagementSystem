@@ -19,10 +19,30 @@ namespace StudentManagementSystem.Controllers
             _context = context;
         }
 
-        // GET: Students
-        public async Task<IActionResult> Index()
+        // GET: Students (With Search and Course Filter Support)
+        public async Task<IActionResult> Index(string searchString, string courseFilter)
         {
-            return View(await _context.Students.ToListAsync());
+            var students = from s in _context.Students select s;
+
+            // Search filter by First Name, Last Name, or Email
+            if (!string.IsNullOrEmpty(searchString))
+            {
+                students = students.Where(s => s.FirstName.Contains(searchString)
+                                            || s.LastName.Contains(searchString)
+                                            || s.Email.Contains(searchString));
+            }
+
+            // Dropdown filter by Course
+            if (!string.IsNullOrEmpty(courseFilter))
+            {
+                students = students.Where(s => s.Course == courseFilter);
+            }
+
+            ViewData["CurrentSearch"] = searchString;
+            ViewData["CurrentCourse"] = courseFilter;
+            ViewData["Courses"] = await _context.Students.Select(s => s.Course).Distinct().ToListAsync();
+
+            return View(await students.ToListAsync());
         }
 
         // GET: Students/Details/5
@@ -50,8 +70,6 @@ namespace StudentManagementSystem.Controllers
         }
 
         // POST: Students/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,FirstName,LastName,Email,Course,EnrollmentDate")] Student student)
@@ -60,6 +78,7 @@ namespace StudentManagementSystem.Controllers
             {
                 _context.Add(student);
                 await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Student registered successfully!";
                 return RedirectToAction(nameof(Index));
             }
             return View(student);
@@ -82,8 +101,6 @@ namespace StudentManagementSystem.Controllers
         }
 
         // POST: Students/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,FirstName,LastName,Email,Course,EnrollmentDate")] Student student)
@@ -99,6 +116,7 @@ namespace StudentManagementSystem.Controllers
                 {
                     _context.Update(student);
                     await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = "Student record updated successfully!";
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -143,9 +161,10 @@ namespace StudentManagementSystem.Controllers
             if (student != null)
             {
                 _context.Students.Remove(student);
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Student record removed successfully!";
             }
 
-            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
 
